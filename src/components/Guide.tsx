@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useAnimationControls, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { Zip } from './Zip';
+import { useMedia } from './useMedia';
 import { roadGeom, setInRoad, useInRoad } from './zipState';
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
@@ -22,7 +23,8 @@ const TOUR = [
 export function Guide() {
   const reduce = useReducedMotion();
   const [idx, setIdx] = useState(0);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
+  const roomy = useMedia('(min-width: 1280px) and (min-height: 760px)');
   const [flying, setFlying] = useState(false); // between the corner and the roadmap
   const onRoad = useInRoad(); // the roadmap's own Zip is in charge
   const rest = useRef<HTMLDivElement>(null);
@@ -144,12 +146,12 @@ export function Guide() {
 
   // New section: wave, and speak for a few seconds.
   useEffect(() => {
-    setOpen(true);
+    setOpen(roomy || pinned.current);
     if (!reduce) wiggle.start({ rotate: [0, -14, 12, -6, 0], transition: { duration: 0.7 } });
     if (pinned.current) return;
     const t = setTimeout(() => setOpen(false), 6000);
     return () => clearTimeout(t);
-  }, [idx, reduce, wiggle]);
+  }, [idx, reduce, wiggle, roomy]);
 
   // Eyes follow the cursor.
   useEffect(() => {
@@ -207,7 +209,7 @@ export function Guide() {
                 setOpen(false);
               }}
               aria-label="Close tip"
-              className="absolute right-2 top-1.5 font-mono text-xs text-muted hover:text-ink"
+              className="absolute right-0 top-0 p-3 font-mono text-xs text-muted hover:text-ink"
             >
               ×
             </button>
@@ -243,7 +245,7 @@ export function Guide() {
             aria-expanded={open}
             className="block rounded-full"
           >
-            <Zip look={{ x: lx, y: ly }} thrust={thrust} />
+            <Zip look={{ x: lx, y: ly }} thrust={thrust} className="h-[50px] w-[40px] md:h-[68px] md:w-[54px]" />
           </motion.button>
         </motion.div>
       </div>

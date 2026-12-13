@@ -36,10 +36,10 @@ function LocalClock() {
 }
 
 /** Spinning ring of text around an arrow that jumps to the contact section. */
-function HelloBadge() {
+function HelloBadge({ size = 'h-56 w-56' }: { size?: string }) {
   const text = 'SAY HELLO • LET’S WORK TOGETHER • ';
   return (
-    <a href="#contact" aria-label="Say hello: jump to contact" className="group relative block h-56 w-56">
+    <a href="#contact" aria-label="Say hello: jump to contact" className={`group relative block shrink-0 ${size}`}>
       <motion.svg viewBox="0 0 220 220" className="absolute inset-0" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 22, ease: 'linear' }} aria-hidden>
         <defs>
           <path id="ring" d="M110 110 m-88 0 a88 88 0 1 1 176 0 a88 88 0 1 1 -176 0" />
@@ -50,8 +50,8 @@ function HelloBadge() {
           </textPath>
         </text>
       </motion.svg>
-      <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-paper transition-transform duration-300 group-hover:scale-110">
-        <svg viewBox="0 0 24 24" className="h-9 w-9 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <span className="absolute left-1/2 top-1/2 flex h-[43%] w-[43%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-paper transition-transform duration-300 group-hover:scale-110">
+        <svg viewBox="0 0 24 24" className="h-[38%] w-[38%] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M7 17 17 7M8 7h9v9" />
         </svg>
       </span>
@@ -90,12 +90,18 @@ export function Hero({ ready }: { ready: boolean }) {
         </motion.div>
       </motion.div>
 
+      {/* small screens: the right column's clock and badge move above the name */}
+      <div className="mb-auto flex items-center justify-between gap-4 lg:hidden [@media(max-height:620px)]:hidden">
+        <LocalClock />
+        <HelloBadge size="h-32 w-32 md:h-44 md:w-44" />
+      </div>
+
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: ready ? 1 : 0 }} transition={{ delay: 0.2 }} className="eyebrow mb-6 flex items-center gap-2">
         <span className="h-2 w-2 animate-pulse rounded-full bg-accent" />
         {PROFILE.availability}
       </motion.p>
 
-      <h1 className="display text-[clamp(4.5rem,20vw,19rem)]">
+      <h1 className="display text-[clamp(4.5rem,min(20vw,29svh),19rem)]">
         <Line delay={0.1} ready={ready}>Sattwik</Line>
         <span className="block overflow-hidden pb-[0.12em] text-accent">
           <motion.span
@@ -110,7 +116,7 @@ export function Hero({ ready }: { ready: boolean }) {
       </h1>
 
       <div className="mt-10 grid items-end gap-8 border-t border-ink pt-5 md:grid-cols-[1fr_auto]">
-        <p className="max-w-xl text-lg leading-snug md:text-xl">
+        <p className="max-w-xl pr-10 text-lg leading-snug md:pr-0 md:text-xl">
           {PROFILE.title} from {PROFILE.location}. I build considered interfaces where{' '}
           <strong className="font-bold underline decoration-accent decoration-2 underline-offset-4">motion has a reason.</strong>
         </p>

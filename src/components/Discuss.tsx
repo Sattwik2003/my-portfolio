@@ -10,7 +10,7 @@ function Marquee() {
     </>
   );
   return (
-    <div className="absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 overflow-hidden" aria-hidden>
+    <div className="absolute inset-x-0 top-[23%] z-10 -translate-y-1/2 overflow-hidden md:top-1/2" aria-hidden>
       <div className="marquee-track marquee-track--slow items-center">
         {unit}
         {unit}

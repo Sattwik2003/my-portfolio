@@ -54,9 +54,10 @@ export function Contact() {
 
       <a
         href={`mailto:${PROFILE.email}`}
-        className="mt-12 block break-all border-t border-paper/30 pt-6 display text-3xl transition-colors hover:text-accent md:text-6xl"
+        className="mt-12 block break-words border-t border-paper/30 pt-6 display text-[clamp(1.15rem,5.3vw,3.75rem)] transition-colors hover:text-accent"
       >
-        {PROFILE.email}
+        {PROFILE.email.split('@')[0]}
+        <wbr />@{PROFILE.email.split('@')[1]}
       </a>
       <div className="mt-4 flex flex-wrap justify-between gap-2 font-mono text-xs text-paper/60">
         <a href={`tel:${PROFILE.phoneRaw}`} className="hover:text-paper">
@@ -65,7 +66,7 @@ export function Contact() {
         <span>{PROFILE.location}</span>
       </div>
 
-      <footer className="mt-24 flex items-center justify-between border-t border-paper/20 pt-5 font-mono text-xs text-paper/60">
+      <footer className="mt-16 flex items-center justify-between border-t border-paper/20 pr-14 pt-5 md:mt-24 md:pr-20 font-mono text-xs text-paper/60">
         <span>© {new Date().getFullYear()} {PROFILE.name}</span>
         <a href="#top" className="hover:text-paper">
           Back to top ↑

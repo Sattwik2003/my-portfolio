@@ -265,7 +265,7 @@ export function StepFlow() {
               <Zip />
             </motion.span>
             {/* speech bubble: follows Zip but never rotates */}
-            <motion.div style={{ x: dotX, y: dotY }} className="pointer-events-none absolute left-0 top-0 z-30 hidden md:block" role="status" aria-live="polite">
+            {wide && <motion.div style={{ x: dotX, y: dotY }} className="pointer-events-none absolute left-0 top-0 z-30" role="status" aria-live="polite">
               <AnimatePresence mode="wait">
                 <motion.p
                   key={active}
@@ -280,7 +280,7 @@ export function StepFlow() {
                   {LINES[active + 1]}
                 </motion.p>
               </AnimatePresence>
-            </motion.div>
+            </motion.div>}
           </>
         )}
 

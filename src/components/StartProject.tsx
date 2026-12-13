@@ -17,7 +17,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`mx-1 my-1 inline-block rounded-full border px-4 py-0.5 align-middle text-[0.72em] tracking-normal transition-colors ${
+      className={`mx-1 my-1 inline-block rounded-full border px-4 py-0.5 align-middle pointer-coarse:py-2 text-[0.72em] tracking-normal transition-colors ${
         on ? 'border-ink bg-ink text-paper' : 'border-ink/60 hover:border-accent hover:text-accent'
       }`}
     >
@@ -27,7 +27,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 }
 
 const hello = (label: string, value: string, href?: string) => (
-  <div>
+  <div className="min-w-0 [overflow-wrap:anywhere]">
     <p className="eyebrow mb-1">{label}</p>
     {href ? (
       <a href={href} className="text-sm underline underline-offset-4 hover:text-accent">
@@ -101,7 +101,7 @@ export function StartProject() {
         Start a <span className="text-accent">project.</span>
       </motion.h1>
 
-      <div className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-5 md:grid-cols-4">
+      <div className="mt-8 grid grid-cols-1 gap-5 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
         {hello('Email', PROFILE.email, `mailto:${PROFILE.email}`)}
         {hello('WhatsApp', PROFILE.phone, `https://wa.me/91${PROFILE.phoneRaw}`)}
         {hello('Call', PROFILE.phone, `tel:+91${PROFILE.phoneRaw}`)}

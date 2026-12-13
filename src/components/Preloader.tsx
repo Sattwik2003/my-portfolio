@@ -19,7 +19,7 @@ function FuelRocket({ pct }: { pct: number }) {
   return (
     <motion.svg
       viewBox="-16 -2 64 66"
-      className="h-[min(58vh,34rem)] w-auto shrink-0 overflow-visible"
+      className="h-[min(58svh,34rem,55vw)] w-auto shrink-0 overflow-visible portrait:h-[min(46svh,34rem,80vw)]"
       aria-hidden
       animate={pct > 8 ? { x: [0, -shake, shake, -shake * 0.6, 0] } : { x: 0 }}
       transition={{ repeat: Infinity, duration: 0.18 }}
@@ -162,8 +162,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         <span className="eyebrow">Portfolio {new Date().getFullYear()}</span>
       </div>
 
-      <div className="flex min-h-0 flex-1 items-center justify-between gap-6 py-4">
-        <motion.p exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.4 }} className="display text-[clamp(6rem,25vw,24rem)] leading-[0.8] tabular-nums">
+      <div className="flex min-h-0 flex-1 items-center justify-between gap-6 py-4 portrait:flex-col-reverse portrait:justify-center">
+        <motion.p exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.4 }} className="display text-[clamp(4rem,min(25vw,40svh),24rem)] leading-[0.8] tabular-nums">
           {n}
           <span className="text-accent">%</span>
         </motion.p>
@@ -171,7 +171,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         <motion.div
           exit={{ y: '-140vh' }}
           transition={{ duration: 0.85, ease: [0.55, 0, 0.9, 0.45] }}
-          className="mr-2 md:mr-[8vw]"
+          className="mr-2 md:mr-[8vw] portrait:mr-0"
         >
           <FuelRocket pct={pct} />
         </motion.div>

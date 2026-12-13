@@ -1,6 +1,10 @@
 import { motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { useMemo, useRef } from 'react';
 import { PROJECTS, type ProjectItem } from '../data/portfolioData';
+import { useMedia } from './useMedia';
+
+// a pinned card must fit the screen, otherwise its buttons hide behind the next one
+const CAN_STACK = '(min-width: 768px) and (min-height: 600px), (min-height: 720px)';
 
 export const TINT: Record<string, string> = {
   'bharat-estates': '#f1e3c2',
@@ -14,7 +18,7 @@ const SHRINK = 0.03; // each card in front makes the ones behind 3% narrower
 const pinPx = (i: number) => (BASE + i * STEP) * 16;
 
 /** Card j reports how far it has travelled into its pin position (0 → 1). */
-function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionValue<number>[] }) {
+function Card({ p, i, arrivals, stack }: { p: ProjectItem; i: number; arrivals: MotionValue<number>[]; stack: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', `start ${pinPx(i)}px`] });
   useMotionValueEvent(scrollYProgress, 'change', (v) => arrivals[i].set(v));
@@ -24,10 +28,10 @@ function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionV
   const scale = useTransform(arrivals.slice(i + 1), (v) => 1 - SHRINK * (v as number[]).reduce((a, b) => a + b, 0));
 
   return (
-    <div ref={ref} className="sticky" style={{ top: `${BASE + i * STEP}rem` }}>
+    <div ref={ref} className={stack ? 'sticky' : ''} style={{ top: `${BASE + i * STEP}rem` }}>
       <motion.article
-        style={{ scale, backgroundColor: TINT[p.id] }}
-        className="grid origin-top gap-8 overflow-hidden rounded-3xl border border-ink p-6 md:grid-cols-[1.1fr_1fr] md:p-10 lg:h-[32rem]"
+        style={{ scale: stack ? scale : 1, backgroundColor: TINT[p.id] }}
+        className="grid origin-top gap-5 overflow-hidden rounded-3xl border border-ink p-5 md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-8 lg:h-[min(32rem,calc(100svh-11rem))] lg:p-10"
       >
         <div className="flex flex-col">
           <div className="flex items-center justify-between font-mono text-xs">
@@ -36,10 +40,10 @@ function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionV
             </span>
             <span>{p.year}</span>
           </div>
-          <h3 className="display mt-6 text-[clamp(3rem,6vw,6rem)]">{p.title}</h3>
+          <h3 className="display mt-3 text-[clamp(2.25rem,10.5vw,3rem)] md:mt-6 md:text-[clamp(3rem,min(6vw,13svh),6rem)]">{p.title}</h3>
           <p className="mt-2 font-mono text-xs uppercase tracking-wide">{p.discipline}</p>
-          <p className="mt-5 max-w-lg leading-relaxed">{p.summary}</p>
-          <ul className="mt-5 space-y-1.5 text-sm">
+          <p className="mt-3 max-w-lg text-sm leading-relaxed md:mt-5 md:text-base">{p.summary}</p>
+          <ul className="mt-5 hidden space-y-1.5 text-sm md:block [@media(max-height:760px)]:hidden">
             {p.highlights.map((h) => (
               <li key={h} className="flex gap-2">
                 <span className="text-accent">↳</span>
@@ -47,7 +51,7 @@ function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionV
               </li>
             ))}
           </ul>
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-6">
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 md:pt-6">
             <a href={`#/project/${p.id}`} className="rounded-full bg-ink px-4 py-1.5 text-xs text-paper transition-colors hover:bg-accent">
               Read more <span aria-hidden>→</span>
             </a>
@@ -63,7 +67,7 @@ function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionV
             ))}
           </div>
         </div>
-        <div className="min-h-64 overflow-hidden rounded-2xl border border-ink bg-card">
+        <div className="order-first min-h-0 overflow-hidden md:order-none md:self-center lg:min-h-64 lg:self-stretch rounded-2xl border border-ink bg-card">
           <div className="flex items-center gap-1.5 border-b border-ink px-3 py-2">
             <i className="h-2 w-2 rounded-full bg-accent" />
             <i className="h-2 w-2 rounded-full border border-ink" />
@@ -84,10 +88,11 @@ function Card({ p, i, arrivals }: { p: ProjectItem; i: number; arrivals: MotionV
 }
 
 export function Work() {
+  const stack = useMedia(CAN_STACK);
   const arrivals = useMemo(() => PROJECTS.map(() => motionValue(0)), []);
 
   return (
-    <section id="work" className="relative z-0 -mb-[42rem] px-5 pt-28 md:px-10">
+    <section id="work" className={`relative z-0 px-5 pt-20 md:px-10 md:pt-28 ${stack ? '-mb-[42rem]' : 'pb-16'}`}>
       <div className="mb-14 flex items-end justify-between">
         <h2 className="display text-[clamp(3.5rem,11vw,10rem)]">
           Selected <em className="text-accent">work</em>
@@ -96,11 +101,11 @@ export function Work() {
       </div>
       <div className="space-y-6">
         {PROJECTS.map((p, i) => (
-          <Card key={p.id} p={p} i={i} arrivals={arrivals} />
+          <Card key={p.id} p={p} i={i} arrivals={arrivals} stack={stack} />
         ))}
         {/* Real element (not padding): sticky cards only travel inside the parent's content box,
             so this keeps the whole stack pinned until the dark section has covered it. */}
-        <div className="h-[42rem]" aria-hidden />
+        {stack && <div className="h-[42rem]" aria-hidden />}
       </div>
     </section>
   );

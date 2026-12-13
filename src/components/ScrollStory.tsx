@@ -141,28 +141,31 @@ function SceneConnected({ t }: { t: number }) {
 
 const TINTS = ['#f1e3c2', '#f6d5dc', '#dfe4d3'];
 
-/** 4. The project tiles drop into place while Zip lifts off above them. */
+/** 4. The projects stack up as full-width rows while Zip lifts off above them.
+ *  Rows and container-relative type mean the names fit at any stage size. */
 function SceneShipped({ t }: { t: number }) {
   return (
-    <div className="relative h-full w-full">
-      <div className="absolute inset-x-[8%] bottom-[8%] grid grid-cols-3 gap-3">
+    <div className="@container flex h-full w-full flex-col gap-3">
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute left-1/2 h-[min(4.25rem,100%)] -translate-x-1/2" style={{ bottom: `calc((100% - min(4.25rem, 100%)) * ${t})` }}>
+          <Zip className="h-full w-auto" />
+        </div>
+      </div>
+      <ul className="flex flex-col gap-[2cqw]">
         {PROJECTS.map((p, i) => {
           const k = clamp01(t * 4 - i * 0.8);
           return (
-            <div
+            <li
               key={p.id}
               style={{ backgroundColor: TINTS[i % TINTS.length], opacity: k, transform: `translateY(${(1 - k) * 36}px)` }}
-              className="flex aspect-[5/4] flex-col justify-between rounded-xl border border-ink p-2"
+              className="flex items-center gap-[4cqw] rounded-xl border border-ink px-[4cqw] py-[2.5cqw]"
             >
-              <span className="font-mono text-[10px]">{p.index}</span>
-              <span className="display text-[clamp(.85rem,1.4vw,1.25rem)] leading-none">{p.title}</span>
-            </div>
+              <span className="font-mono text-[clamp(.65rem,2.6cqw,.8rem)]">{p.index}</span>
+              <span className="display min-w-0 text-[clamp(1rem,7cqw,2.25rem)] leading-tight">{p.title}</span>
+            </li>
           );
         })}
-      </div>
-      <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: `${52 + t * 30}%` }}>
-        <Zip thrust={undefined} />
-      </div>
+      </ul>
     </div>
   );
 }
@@ -190,7 +193,7 @@ export function ScrollStory() {
 
   return (
     <section id="story" ref={ref} className="relative h-[440vh] bg-paper-2">
-      <div className="sticky top-0 flex h-screen flex-col overflow-hidden px-5 pb-6 pt-24 md:px-10">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden px-5 pb-4 pt-20 md:px-10 md:pb-6 md:pt-24">
         <div className="mb-4 flex items-center justify-between">
           <p className="eyebrow">( Scroll story )</p>
           <p className="eyebrow tabular-nums">
@@ -198,9 +201,9 @@ export function ScrollStory() {
           </p>
         </div>
 
-        <div className="grid min-h-0 flex-1 items-center gap-6 md:grid-cols-[1.05fr_1fr] md:gap-14">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 md:grid md:grid-cols-[1.05fr_1fr] md:items-center md:gap-14">
           {/* copy */}
-          <div className="order-2 md:order-1">
+          <div className="min-h-0 md:order-1">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active}
@@ -209,16 +212,16 @@ export function ScrollStory() {
                 exit={{ opacity: 0, y: -28 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               >
-                <h2 className="display text-[clamp(3.5rem,10vw,9.5rem)]">
+                <h2 className="display text-[clamp(2.5rem,min(11vw,17svh),9.5rem)]">
                   {ch.title}
                   <span className="text-accent">.</span>
                 </h2>
-                <p className="mt-5 max-w-md text-base leading-relaxed text-muted md:text-lg">{ch.body}</p>
-                <ul className="mt-6 max-w-md">
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-muted md:mt-5 md:text-lg [@media(max-height:700px)]:md:text-sm">{ch.body}</p>
+                <ul className="mt-4 flex max-w-md flex-wrap gap-2 md:mt-6 md:block [@media(max-height:700px)]:hidden">
                   {ch.facts.map(([a, b]) => (
-                    <li key={a} className="flex items-baseline justify-between gap-4 border-t border-line py-2 text-sm">
+                    <li key={a} className="rounded-full border border-line px-3 py-1 text-xs md:flex md:items-baseline md:justify-between md:gap-4 md:rounded-none md:border-0 md:border-t md:px-0 md:py-2 md:text-sm">
                       <span>{a}</span>
-                      <span className="font-mono text-[11px] text-muted">{b}</span>
+                      <span className="hidden font-mono text-[11px] text-muted md:inline">{b}</span>
                     </li>
                   ))}
                 </ul>
@@ -227,7 +230,7 @@ export function ScrollStory() {
           </div>
 
           {/* stage */}
-          <div className="relative order-1 mx-auto aspect-square w-full max-w-[min(78vw,44vh)] overflow-hidden rounded-3xl border border-ink bg-card md:order-2 md:max-w-[min(40vw,68vh)]">
+          <div className="relative order-first mx-auto h-[min(34svh,80vw)] w-full shrink-0 overflow-hidden rounded-3xl border border-ink bg-card md:order-2 md:aspect-square md:h-auto md:max-w-[min(40vw,68svh)] [@media(max-height:500px)]:md:max-w-[46svh]">
             <AnimatePresence mode="wait">
               <motion.div key={active} className="absolute inset-0 p-5 pb-12" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.03 }} transition={{ duration: 0.35 }}>
                 <Scene t={t} />
@@ -241,15 +244,15 @@ export function ScrollStory() {
         </div>
 
         {/* chapter rail: four labelled segments that fill as you go */}
-        <div className="mt-5 grid grid-cols-4 gap-3">
+        <div className="mt-4 grid grid-cols-4 gap-3 pr-14 md:mt-5 md:pr-16">
           {CHAPTERS.map((c, i) => {
             const fill = clamp01(all * N - i);
             return (
-              <div key={c.title} className={i === active ? 'text-ink' : 'text-muted'}>
+              <div key={c.title} className={`${i === active ? 'text-ink' : 'text-muted'} ${i > 1 ? 'flex flex-col items-end md:block' : ''}`}>
                 <div className="mb-2 h-[3px] w-full bg-line">
                   <div className="h-full bg-accent" style={{ width: `${fill * 100}%` }} />
                 </div>
-                <p className="font-mono text-[11px]">
+                <p className={`whitespace-nowrap font-mono text-[11px] ${i === active ? '' : 'invisible md:visible'}`}>
                   0{i + 1} {c.title}
                 </p>
               </div>

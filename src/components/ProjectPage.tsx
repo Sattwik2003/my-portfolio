@@ -50,7 +50,7 @@ export function ProjectPage({ id }: { id: string }) {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease }}
-          className="display mt-8 text-[clamp(3.5rem,11vw,11rem)]"
+          className="display mt-8 text-[clamp(2.5rem,11vw,11rem)]"
         >
           {p.title}
         </motion.h1>
